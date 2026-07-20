@@ -216,6 +216,7 @@ def main() -> None:
                 mlflow.log_param("seed", seed)
                 models = get_classical_model_pipelines(random_state=seed)
                 for model_name, model in models.items():
+                    mlflow.log_param("model_name", model_name)
                     train_start = perf_counter()
                     model.fit(x_train, y_train)
                     train_time = perf_counter() - train_start

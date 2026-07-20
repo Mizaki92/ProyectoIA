@@ -1,0 +1,13 @@
+id,expected_label,sender,subject,message
+1,ham,team@northstar.example,Project meeting moved to Thursday,"Hi team, our project meeting has been moved to Thursday at 10:00 AM. Please review the attached agenda before the call. Best, Maria"
+2,spam,offers@reward-center.example,You have won a $1,000 gift card,"Congratulations! You were selected to receive a $1,000 gift card. Claim your reward today by confirming your information. This offer expires soon."
+3,ham,hr@greenfield.example,Updated employee benefits information,"Hello, the updated benefits guide is now available on the company intranet. Please review the changes before the enrollment deadline next Friday."
+4,spam,security-alert@account-verify.example,Urgent account verification required,"Your account will be suspended within 24 hours unless you verify your password immediately. Click the secure verification link below to avoid losing access."
+5,ham,library@university.example,Your book is ready for pickup,"The book you requested is now available at the university library circulation desk. It will be held for you for seven days."
+6,spam,finance@quick-loans.example,Pre-approved cash available now,"You have been pre-approved for an instant cash loan with no credit check. Apply today and receive money in your account within minutes."
+7,ham,alex.chen@client.example,Feedback on the latest report,"Hi, I reviewed the latest report and added a few comments to the introduction and conclusion. Let me know if you would like to discuss them."
+8,spam,newsletter@daily-prizes.example,Exclusive offer just for you,"Act now to unlock your exclusive bonus. You have been selected for a limited-time promotion with free rewards and special benefits."
+9,ham,calendar@conference.example,Registration confirmation,"Thank you for registering for the data science conference. Your registration is confirmed, and the event schedule is available on the conference website."
+10,spam,inheritance@international-fund.example,Confidential business proposal,"I am contacting you regarding a confidential transfer of funds. You will receive a large commission if you provide your bank details and identification documents."
+11,ham,orders@office-supply.example,Order delivery update,"Your office supply order has been shipped and is expected to arrive on Monday. You can review the delivery status using your customer account."
+12,spam,crypto-investment@market-alert.example,Double your investment this week,"Our automated trading system has generated exceptional returns. Deposit cryptocurrency today and double your investment with guaranteed profits."

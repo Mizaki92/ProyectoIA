@@ -46,6 +46,14 @@ Modelos:
 GET /api/models
 ```
 
+Resumen para presentación:
+
+```http
+GET /api/summary
+```
+
+Devuelve el último resumen agregado por semillas: cantidad de emails, proporción de spam, modelo seleccionado, precision, recall, FPR, F1 e intervalos aproximados del 95 %.
+
 Predicción:
 
 ```http
@@ -76,3 +84,9 @@ Content-Type: application/json
 ## Alcance
 
 Esta aplicación es una demostración local para una presentación universitaria. No es un sistema de producción: no incluye autenticación, HTTPS, control de acceso, monitoreo, rate limiting ni gestión de información sensible.
+
+El servidor consulta el experimento `email-spam-detection` de MLflow en cada lectura de modelos y selecciona el artefacto más reciente de cada algoritmo. Puede cambiarse con `MLFLOW_EXPERIMENT_NAME`.
+
+## Correos de prueba
+
+El archivo `example_emails.csv` contiene correos sintéticos en inglés para probar la interfaz. Copia las columnas `sender`, `subject` y `message` en el formulario y compara el resultado con `expected_label`. Los dominios terminados en `.example` son ficticios.

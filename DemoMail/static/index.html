@@ -3,181 +3,160 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DemoMail - Detector de Spam</title>
+    <title>Demo - Detector de spam en emails</title>
     <style>
       :root {
-        --bg: #f6f7f8;
+        --bg: #eef3f8;
         --card: #ffffff;
-        --text: #1f2933;
-        --muted: #637381;
-        --accent: #1363df;
-        --accent-2: #0f4fb3;
-        --ok: #0a7a3f;
+        --text: #17212b;
+        --muted: #667685;
+        --accent: #1769d2;
+        --accent-dark: #0e4f9f;
+        --ok: #087443;
         --warn: #b42318;
-        --border: #dfe3e8;
+        --border: #d8e0e8;
+        --soft-blue: #edf5ff;
       }
 
-      * {
-        box-sizing: border-box;
-      }
-
+      * { box-sizing: border-box; }
       body {
         margin: 0;
-        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-        background: radial-gradient(circle at top left, #ffffff 0%, var(--bg) 55%);
-        color: var(--text);
         min-height: 100vh;
-        display: grid;
-        place-items: center;
-        padding: 24px;
+        padding: 28px;
+        color: var(--text);
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        background: radial-gradient(circle at top left, #fff 0%, var(--bg) 60%);
       }
-
-      .app {
-        width: min(860px, 100%);
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        box-shadow: 0 8px 24px rgba(16, 24, 40, 0.06);
-        padding: 22px;
+      .app { width: min(1180px, 100%); margin: 0 auto; }
+      .hero { margin-bottom: 18px; }
+      h1 { margin: 0; font-size: 1.65rem; }
+      h2 { margin: 0; font-size: 1.08rem; }
+      h3 { margin: 0 0 12px; font-size: .96rem; }
+      p { margin: 6px 0 0; color: var(--muted); }
+      .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .72rem; }
+      .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(360px, .85fr); gap: 18px; align-items: start; }
+      .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 10px 30px rgba(23, 33, 43, .06); }
+      .card-header { display: flex; justify-content: space-between; gap: 14px; align-items: start; margin-bottom: 16px; }
+      .tag { border-radius: 999px; background: var(--soft-blue); color: var(--accent-dark); padding: 5px 9px; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+      .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .full { grid-column: 1 / -1; }
+      label { display: block; margin-bottom: 6px; font-size: .88rem; font-weight: 600; }
+      input, select, textarea, button { width: 100%; border: 1px solid var(--border); border-radius: 9px; padding: 11px 12px; font: inherit; }
+      textarea { min-height: 235px; resize: vertical; }
+      button { cursor: pointer; border: 0; color: #fff; background: var(--accent); font-weight: 700; }
+      button:hover { background: var(--accent-dark); }
+      button:disabled { cursor: wait; opacity: .65; }
+      .hint { margin-top: 7px; font-size: .78rem; }
+      .result { margin-top: 16px; padding: 14px; border: 1px dashed var(--border); border-radius: 10px; }
+      .pill { display: inline-block; padding: 5px 11px; border-radius: 999px; font-weight: 800; font-size: .85rem; }
+      .pill.ok { color: var(--ok); background: #e9f7ef; }
+      .pill.warn { color: var(--warn); background: #fff0ee; }
+      .error { color: var(--warn); font-weight: 600; }
+      .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 14px 0 18px; }
+      .stat { padding: 11px; background: #f7f9fb; border: 1px solid #e8edf2; border-radius: 9px; }
+      .stat strong { display: block; font-size: 1.2rem; }
+      .stat span { color: var(--muted); font-size: .72rem; }
+      .rule { padding: 11px 12px; border-left: 3px solid var(--accent); background: var(--soft-blue); color: #23415d; font-size: .82rem; line-height: 1.4; }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+      th, td { padding: 8px 6px; text-align: right; border-bottom: 1px solid #edf0f3; white-space: nowrap; }
+      th:first-child, td:first-child { text-align: left; }
+      th { color: var(--muted); font-weight: 700; }
+      tr.selected { background: #effaf4; }
+      .legend { margin-top: 12px; color: var(--muted); font-size: .75rem; line-height: 1.45; }
+      .footnote { margin-top: 14px; color: var(--muted); font-size: .75rem; }
+      @media (max-width: 860px) {
+        body { padding: 16px; }
+        .layout { grid-template-columns: 1fr; }
       }
-
-      h1 {
-        margin: 0;
-        font-size: 1.35rem;
-      }
-
-      p {
-        margin: 6px 0 0;
-        color: var(--muted);
-      }
-
-      .grid {
-        margin-top: 18px;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 14px;
-      }
-
-      .full {
-        grid-column: 1 / -1;
-      }
-
-      label {
-        display: block;
-        font-size: 0.9rem;
-        margin-bottom: 6px;
-      }
-
-      input,
-      select,
-      textarea,
-      button {
-        width: 100%;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 10px 12px;
-        font-size: 0.95rem;
-        font-family: inherit;
-      }
-
-      textarea {
-        min-height: 220px;
-        resize: vertical;
-      }
-
-      button {
-        cursor: pointer;
-        background: var(--accent);
-        color: white;
-        border: none;
-        font-weight: 600;
-      }
-
-      button:hover {
-        background: var(--accent-2);
-      }
-
-      .result {
-        margin-top: 14px;
-        border: 1px dashed var(--border);
-        border-radius: 10px;
-        padding: 12px;
-      }
-
-      .pill {
-        display: inline-block;
-        border-radius: 999px;
-        padding: 4px 10px;
-        font-size: 0.85rem;
-        font-weight: 700;
-      }
-
-      .pill.ok {
-        background: #eaf7ef;
-        color: var(--ok);
-      }
-
-      .pill.warn {
-        background: #fff0ee;
-        color: var(--warn);
-      }
-
-      .small {
-        color: var(--muted);
-        font-size: 0.86rem;
-      }
-
-      .error {
-        margin-top: 10px;
-        color: var(--warn);
-        font-weight: 600;
-      }
-
-      @media (max-width: 720px) {
-        .grid {
-          grid-template-columns: 1fr;
-        }
+      @media (max-width: 560px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .full { grid-column: auto; }
+        .stats { grid-template-columns: 1fr 1fr; }
       }
     </style>
   </head>
   <body>
     <main class="app">
-      <h1>DemoMail: clasificador de email</h1>
-      <p>Elige un modelo entrenado y evalúa si un email es spam o legítimo.</p>
+      <header class="hero">
+        <div class="eyebrow">Proyecto demo · MLflow</div>
+        <h1>Demo: clasificación de spam en emails</h1>
+        <p>Prueba un correo y observa el resultado junto con las métricas del último entrenamiento.</p>
+      </header>
 
-      <section class="grid">
-        <div class="full">
-          <label for="model">Modelo entrenado</label>
-          <select id="model"></select>
-        </div>
+      <section class="layout">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Correo de prueba</h2>
+              <p>Selecciona el modelo y completa los campos del email.</p>
+            </div>
+            <span class="tag">Demo local</span>
+          </div>
 
-        <div>
-          <label for="sender">Remitente</label>
-          <input id="sender" type="text" placeholder="ofertas@promo.com" />
-        </div>
+          <div class="form-grid">
+            <div class="full">
+              <label for="model">Modelo entrenado</label>
+              <select id="model"></select>
+            </div>
+            <div>
+              <label for="sender">Remitente</label>
+              <input id="sender" type="text" placeholder="ofertas@promo.com" />
+            </div>
+            <div>
+              <label for="subject">Asunto</label>
+              <input id="subject" type="text" placeholder="Gana un premio ahora" />
+            </div>
+            <div class="full">
+              <label for="message">Cuerpo del email</label>
+              <textarea id="message" placeholder="Pega aquí el contenido completo del correo..."></textarea>
+              <p class="hint">El modelo combina asunto y cuerpo para realizar la clasificación.</p>
+            </div>
+            <div class="full">
+              <button id="predictBtn" type="button">Clasificar email</button>
+            </div>
+          </div>
 
-        <div>
-          <label for="subject">Asunto</label>
-          <input id="subject" type="text" placeholder="Gana un premio ahora" />
-        </div>
+          <section class="result" id="resultBox" hidden>
+            <div id="labelWrap"></div>
+            <p class="hint" id="meta"></p>
+            <p class="hint" id="prob"></p>
+          </section>
+          <p class="error" id="error"></p>
+        </article>
 
-        <div class="full">
-          <label for="message">Mensaje completo</label>
-          <textarea id="message" placeholder="Pega aqui el contenido completo del email..."></textarea>
-        </div>
+        <aside class="card">
+          <div class="card-header">
+            <div>
+              <h2>Resumen del experimento</h2>
+              <p id="summaryStatus">Cargando datos del último entrenamiento...</p>
+            </div>
+            <span class="tag">Presentación</span>
+          </div>
 
-        <div class="full">
-          <button id="predictBtn" type="button">Predecir</button>
-        </div>
+          <div class="stats">
+            <div class="stat"><strong id="datasetRows">—</strong><span>emails evaluados</span></div>
+            <div class="stat"><strong id="seedCount">—</strong><span>semillas</span></div>
+            <div class="stat"><strong id="selectedModel">—</strong><span>modelo seleccionado</span></div>
+            <div class="stat"><strong id="spamRatio">—</strong><span>proporción spam</span></div>
+            <div class="stat"><strong id="selectedPrecision">—</strong><span>precision media</span></div>
+            <div class="stat"><strong id="selectedRecall">—</strong><span>recall medio</span></div>
+          </div>
+
+          <h3>Criterio de selección</h3>
+          <div class="rule" id="selectionRule">Precision mínima; maximizar recall; minimizar falsos positivos (FPR).</div>
+
+          <h3 style="margin-top: 18px;">Comparación de modelos</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Modelo</th><th>Precision</th><th>Recall</th><th>FPR</th><th>F1</th></tr></thead>
+              <tbody id="modelsTable"></tbody>
+            </table>
+          </div>
+          <p class="legend">Los valores son medias entre semillas. Los intervalos de precision y recall se muestran al pasar el cursor sobre cada celda.</p>
+          <p class="footnote">Uso académico: esta demostración no es un sistema de producción ni garantiza que un correo sea seguro.</p>
+        </aside>
       </section>
-
-      <section class="result" id="resultBox" hidden>
-        <div id="labelWrap"></div>
-        <p class="small" id="meta"></p>
-        <p class="small" id="prob"></p>
-      </section>
-
-      <p class="error" id="error"></p>
     </main>
 
     <script>
@@ -192,81 +171,85 @@
       const prob = document.getElementById("prob");
       const errorEl = document.getElementById("error");
 
+      const prettyName = (name) => ({
+        naive_bayes: "Naive Bayes",
+        logistic_regression: "Regresión logística",
+        linear_svc_calibrated: "Linear SVC calibrado",
+        bert: "BERT Enron Spam",
+      }[name] || name);
+      const pct = (value) => typeof value === "number" ? `${(value * 100).toFixed(2)}%` : "—";
+      const interval = (values) => values && values[0] !== null ? `IC 95%: ${pct(values[0])}–${pct(values[1])}` : "";
+
       async function loadModels() {
-        errorEl.textContent = "";
-        try {
-          const res = await fetch("/api/models");
-          const data = await res.json();
-          const models = data.models || [];
-
-          modelSelect.innerHTML = "";
-          if (!models.length) {
-            const opt = document.createElement("option");
-            opt.textContent = "No hay modelos encontrados";
-            opt.value = "";
-            modelSelect.appendChild(opt);
-            return;
-          }
-
-          for (const model of models) {
-            const option = document.createElement("option");
-            option.value = model.name;
-            option.textContent = model.name === "bert"
-              ? "BERT (preentrenado)"
-              : model.name;
-            modelSelect.appendChild(option);
-          }
-        } catch (err) {
-          errorEl.textContent = `No se pudieron cargar los modelos: ${err}`;
+        const res = await fetch("/api/models");
+        const data = await res.json();
+        modelSelect.innerHTML = "";
+        for (const model of (data.models || [])) {
+          const option = document.createElement("option");
+          option.value = model.name;
+          option.textContent = prettyName(model.name);
+          modelSelect.appendChild(option);
         }
+        if (!modelSelect.options.length) throw new Error("No hay modelos entrenados disponibles.");
+      }
+
+      async function loadSummary() {
+        const res = await fetch("/api/summary");
+        const data = await res.json();
+        if (!data.available) {
+          document.getElementById("summaryStatus").textContent = data.message || "Sin resumen disponible.";
+          return;
+        }
+        document.getElementById("summaryStatus").textContent = `Run ${data.run_id.slice(0, 8)} · medias entre semillas`;
+        document.getElementById("datasetRows").textContent = data.dataset_rows?.toLocaleString("es-PE") || "—";
+        document.getElementById("seedCount").textContent = data.seeds ?? "—";
+        document.getElementById("selectedModel").textContent = prettyName(data.selected_model);
+        document.getElementById("spamRatio").textContent = pct(data.spam_ratio);
+        const selected = (data.models || []).find((model) => model.selected) || {};
+        document.getElementById("selectedPrecision").textContent = pct(selected.precision);
+        document.getElementById("selectedRecall").textContent = pct(selected.recall);
+        document.getElementById("selectionRule").textContent = data.selection_rule;
+        document.getElementById("modelsTable").innerHTML = (data.models || []).map((model) => `
+          <tr class="${model.selected ? "selected" : ""}">
+            <td>${prettyName(model.model)}${model.selected ? " ★" : ""}</td>
+            <td title="${interval(model.precision_ci)}">${pct(model.precision)}</td>
+            <td title="${interval(model.recall_ci)}">${pct(model.recall)}</td>
+            <td>${pct(model.fpr)}</td>
+            <td>${pct(model.f1)}</td>
+          </tr>`).join("");
       }
 
       async function predict() {
         errorEl.textContent = "";
         resultBox.hidden = true;
-
-        const payload = {
-          model: modelSelect.value,
-          sender: senderInput.value,
-          subject: subjectInput.value,
-          message: messageInput.value,
-        };
-
+        predictBtn.disabled = true;
+        predictBtn.textContent = "Clasificando...";
         try {
           const res = await fetch("/api/predict", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
+            body: JSON.stringify({ model: modelSelect.value, sender: senderInput.value, subject: subjectInput.value, message: messageInput.value }),
           });
           const data = await res.json();
-
-          if (!res.ok) {
-            throw new Error(data.error || "Error desconocido");
-          }
-
+          if (!res.ok) throw new Error(data.error || "Error desconocido");
           const result = data.result;
           const isSpam = result.is_spam;
-          const pretty = isSpam ? "SPAM" : "LEGITIMO";
-          const cls = isSpam ? "warn" : "ok";
-
-          labelWrap.innerHTML = `<span class="pill ${cls}">${pretty}</span>`;
-          meta.textContent = `Modelo: ${result.model}`;
-
-          if (typeof result.spam_probability === "number") {
-            const pct = (result.spam_probability * 100).toFixed(2);
-            prob.textContent = `Confianza estimada de spam: ${pct}%`;
-          } else {
-            prob.textContent = "Probabilidad no disponible para este modelo.";
-          }
-
+          labelWrap.innerHTML = `<span class="pill ${isSpam ? "warn" : "ok"}">${isSpam ? "SPAM" : "LEGÍTIMO"}</span>`;
+          meta.textContent = `Modelo: ${prettyName(result.model)}`;
+          prob.textContent = typeof result.spam_probability === "number"
+            ? `Confianza estimada de spam: ${(result.spam_probability * 100).toFixed(2)}%`
+            : "Confianza no disponible para este modelo.";
           resultBox.hidden = false;
         } catch (err) {
           errorEl.textContent = `No se pudo predecir: ${err.message || err}`;
+        } finally {
+          predictBtn.disabled = false;
+          predictBtn.textContent = "Clasificar email";
         }
       }
 
       predictBtn.addEventListener("click", predict);
-      loadModels();
+      Promise.all([loadModels(), loadSummary()]).catch((err) => { errorEl.textContent = `No se pudo cargar la demo: ${err.message || err}`; });
     </script>
   </body>
 </html>
