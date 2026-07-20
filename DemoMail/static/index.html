@@ -143,7 +143,7 @@
   <body>
     <main class="app">
       <h1>DemoMail: clasificador de email</h1>
-      <p>Elige un modelo entrenado y evalua si un email es spam o legitimo.</p>
+      <p>Elige un modelo entrenado y evalúa si un email es spam o legítimo.</p>
 
       <section class="grid">
         <div class="full">
@@ -254,7 +254,7 @@
 
           if (typeof result.spam_probability === "number") {
             const pct = (result.spam_probability * 100).toFixed(2);
-            prob.textContent = `Probabilidad estimada de spam: ${pct}%`;
+            prob.textContent = `Confianza estimada de spam: ${pct}%`;
           } else {
             prob.textContent = "Probabilidad no disponible para este modelo.";
           }

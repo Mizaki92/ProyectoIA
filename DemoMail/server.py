@@ -20,13 +20,13 @@ MODELS_ROOT = PROJECT_ROOT / "mlruns" / "1" / "models"
 STATIC_ROOT = Path(__file__).resolve().parent / "static"
 TRACKING_URI = os.environ.get("MLFLOW_TRACKING_URI", f"sqlite:///{(PROJECT_ROOT / 'mlflow.db').as_posix()}")
 PRETRAINED_MODEL_ID = os.environ.get(
-    "DEMO_MAIL_BERT_MODEL", "mrm8488/bert-tiny-finetuned-sms-spam-detection"
+    "DEMO_MAIL_BERT_MODEL", "mrm8488/bert-tiny-finetuned-enron-spam-detection"
 )
 HOST = os.environ.get("DEMO_MAIL_HOST", "127.0.0.1")
 PORT = int(os.environ.get("DEMO_MAIL_PORT", "8080"))
 MAX_BODY_BYTES = 1_000_000
 MAX_EMAIL_CHARS = 100_000
-CLASSICAL_NAMES = {"linear_svc", "logistic_regression", "naive_bayes"}
+CLASSICAL_NAMES = {"linear_svc_calibrated", "logistic_regression", "naive_bayes"}
 
 mlflow.set_tracking_uri(TRACKING_URI)
 

@@ -1,179 +1,135 @@
-# Proyecto IA: Deteccion de Amenazas (Spam) con MLflow
+# Detección de spam en emails con MLflow
 
-Proyecto de clasificacion de spam orientado a comparacion experimental y trazabilidad con MLflow.
+Proyecto universitario de clasificación binaria de correos electrónicos: `ham` (legítimo) frente a `spam`. El objetivo es comparar modelos clásicos de NLP con un Transformer, medir su rendimiento de forma repetida y conservar la trazabilidad de cada experimento con MLflow.
 
-## Objetivo
+## Objetivo y criterio de selección
 
-Comparar 3 modelos clasicos de ML y 1 modelo preentrenado de NLP para deteccion de spam, midiendo:
+La prioridad del sistema es no enviar correos legítimos a la carpeta de spam. Por eso se usa este criterio:
 
-- Accuracy (asertividad)
-- Precision
-- Recall
-- F1-score
-- ROC-AUC (cuando aplica)
-- Matriz de confusion
-- Tiempos de entrenamiento e inferencia
+1. Considerar candidatos con `precision >= 0.98`.
+2. Entre ellos, maximizar `recall` para detectar más spam.
+3. En caso de empate, minimizar `FPR` (falsos positivos sobre correos legítimos).
+4. Finalmente, preferir el menor costo computacional.
 
-## Modelos incluidos
+Si ningún modelo cumple la precisión mínima, se selecciona el de mayor precision y menor FPR. La regla se registra en MLflow y el resumen marca el modelo seleccionado.
 
-- Naive Bayes (clasico)
-- Logistic Regression (clasico)
-- Linear SVC (clasico)
-- Transformer preentrenado (Hugging Face)
+## Dataset principal
 
-## Metricas de evaluacion
+El dataset por defecto es **Enron Spam**, con asunto, cuerpo y etiqueta `ham/spam`. Se descarga automáticamente desde [SetFit/enron_spam](https://huggingface.co/datasets/SetFit/enron_spam) cuando no existe localmente.
 
-Las metricas utilizadas para comparar los modelos son:
+Archivo esperado: `data/raw/enron_spam_data.csv`.
 
-| Metrica | Descripcion | Como interpretarla |
-|---|---|---|
-| **Accuracy** | Proporcion de predicciones correctas sobre el total. | Util como referencia general, pero puede ser enganosa en datasets desbalanceados. Un valor alto no garantiza buen desempeno en la clase minoritaria. |
-| **Precision** | De todos los mensajes clasificados como spam, cuantos eran realmente spam. | Alta precision significa pocos falsos positivos (mensajes legitimos marcados como spam). Importante cuando el costo de un falso positivo es alto. |
-| **Recall** | De todos los mensajes que eran realmente spam, cuantos fueron detectados. | Alto recall significa pocos falsos negativos (spam que se cuela sin detectar). Prioritario cuando es critico no dejar pasar amenazas. |
-| **F1-score** | Media armonica entre Precision y Recall: $F1 = 2 \cdot \frac{P \cdot R}{P + R}$ | Equilibra Precision y Recall en un unico valor. Es la metrica mas util cuando ambas importan por igual. Rango: 0 (peor) a 1 (mejor). |
-| **ROC-AUC** | Area bajo la curva ROC; mide la capacidad del modelo de separar clases. | Valores cercanos a 1.0 indican excelente discriminacion. 0.5 equivale a un clasificador aleatorio. No aplica para modelos que no emiten probabilidades (ej. Linear SVC por defecto). |
-| **Matriz de confusion** | Tabla TP / FP / FN / TN que muestra errores por clase. | Permite identificar si el modelo falla mas en falsos positivos o falsos negativos, orientando ajustes en el umbral de decision. |
-| **Train time (s)** | Tiempo de entrenamiento en segundos. | Compara el costo computacional de entrenar cada modelo. Relevante al escalar a datasets mayores. |
-| **Inference time (s)** | Tiempo de inferencia sobre el conjunto de prueba. | Indica la latencia en produccion. Los transformers suelen ser mas lentos que los modelos clasicos. |
-
-> **Regla practica para este proyecto (deteccion de spam/amenazas):** se prioriza **Recall** para minimizar spam no detectado, sin descuidar **Precision** para evitar bloquear mensajes legitimos. El **F1-score** es el indicador de balance recomendado.
-
----
-
-## Diferencia entre Pandas y Polars
-
-Este proyecto incluye comparacion de Pandas vs Polars en la etapa de carga y limpieza de datos.
-
-Resumen practico:
-
-- Pandas:
-  - Muy extendido en ecosistema Python/ML.
-  - API familiar y gran compatibilidad con librerias.
-  - Generalmente mas comodo para prototipos y notebooks.
-- Polars:
-  - Motor columnar optimizado y muy rapido en operaciones tabulares.
-  - Suele usar menos memoria en procesos grandes.
-  - Excelente para ETL y preprocesamiento de alto volumen.
-
-En este repo, el benchmark mide por backend:
-
-- `read_time_sec`
-- `prep_time_sec`
-- `total_time_sec`
-- `memory_mb`
-
-Salida del benchmark: `outputs/comparacion_pandas_polars.csv`
-
-## Estructura del repositorio (GitHub-ready)
+El texto usado por el modelo se construye como:
 
 ```text
-ProyectoIA/
-  src/
-    train_compare.py
-    spam_project/
-      __init__.py
-      data.py
-      models.py
-      metrics.py
-  data/raw/.gitkeep
-  outputs/.gitkeep
-  models/.gitkeep
-  requirements.txt
-  pyproject.toml
-  .gitignore
-  .env.example
-  CONTRIBUTING.md
-  LICENSE
-  README.md
+Subject: <asunto>
+
+<cuerpo del email>
 ```
 
-Notas de orden para GitHub:
+También se aceptan datasets externos en CSV, TSV, JSONL o Parquet mediante `--dataset-text-column` y `--dataset-text-columns`.
 
-- Se ignoran artefactos locales (`mlruns`, `mlflow.db`, `outputs`, modelos, dataset descargado).
-- Se incluyen `.gitkeep` para conservar estructura de carpetas vacias.
-- Hay metadata de proyecto en `pyproject.toml`.
+## Modelos
 
-## Requisitos
+- Naive Bayes multinomial + TF-IDF.
+- Logistic Regression + TF-IDF.
+- Linear SVC + TF-IDF + calibración sigmoide mediante `CalibratedClassifierCV`.
+- Transformer preentrenado `mrm8488/bert-tiny-finetuned-enron-spam-detection`, especializado en el dominio Enron Spam.
 
-1. Python 3.10+
-2. Instalar dependencias:
+El Transformer se utiliza como referencia externa. Al estar ajustado sobre Enron Spam, sus resultados no deben interpretarse como una evaluación completamente independiente del dataset utilizado aquí.
 
-```bash
-pip install -r requirements.txt
+## Evaluación estadística
+
+Por defecto se ejecutan cinco particiones estratificadas con semillas `42,43,44,45,46`. Se generan:
+
+- `resultados_por_semilla.csv`: métricas de cada modelo en cada semilla.
+- `resumen_modelos.csv`: media, desviación estándar e intervalo aproximado del 95 % por métrica.
+- Matrices de confusión y predicciones por semilla.
+
+Las métricas principales son accuracy, balanced accuracy, precision, recall, F1, F2, MCC, FPR, FNR, ROC-AUC y PR-AUC. En la presentación se recomienda reportar `precision`, `recall`, `FPR`, `F1` y sus intervalos.
+
+Los intervalos se calculan como `media ± 1.96 * desviación_estándar / sqrt(n_semillas)`. Son aproximados y describen la variación entre semillas, no una garantía absoluta de rendimiento en producción.
+
+## Instalación
+
+Se recomienda Python 3.10–3.13 y un entorno virtual:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-## Ejecucion
+Las dependencias tienen límites de versión mayor para evitar cambios incompatibles. Para máxima reproducibilidad, conservar también el entorno virtual o generar un archivo de versiones congeladas localmente.
 
-Entrenamiento base (backend Pandas):
+El registro de modelos calibrados en MLflow usa explícitamente los tipos internos de calibración de scikit-learn como confiables para la serialización local. El ejemplo de entrada no se registra por defecto porque algunas versiones de MLflow generan advertencias al validarlo; puede activarse con `--enable-mlflow-input-example`.
 
-```bash
+## Ejecución
+
+Experimento completo con cinco semillas:
+
+```powershell
 python src/train_compare.py
 ```
 
-Entrenamiento usando backend Polars para carga/preprocesado:
+Elegir otras semillas:
 
-```bash
-python src/train_compare.py --data-backend polars
+```powershell
+python src/train_compare.py --seeds 42,52,62,72,82
 ```
 
-Entrenamiento + benchmark Pandas vs Polars:
+Usar Polars y comparar carga/preprocesamiento:
 
-```bash
-python src/train_compare.py --benchmark-data-backends
+```powershell
+python src/train_compare.py --data-backend polars --benchmark-data-backends
 ```
 
-Tambien puedes cambiar el modelo preentrenado:
+Usar un dataset externo:
 
-```bash
-python src/train_compare.py --pretrained-model-id mrm8488/bert-tiny-finetuned-sms-spam-detection
+```powershell
+python src/train_compare.py `
+  --dataset-path data/raw/otro_dataset.csv `
+  --dataset-text-columns Subject,Message `
+  --dataset-label-column "Spam/Ham" `
+  --label-positive-values spam `
+  --label-negative-values ham
 ```
 
 ## MLflow
 
-Backend por defecto del proyecto:
-
-- `sqlite:///mlflow.db` (recomendado en MLflow actual)
-
-Levantar interfaz local:
-
-```bash
-mlflow ui
-```
-
-O en PowerShell cargando .env automaticamente:
+El tracking usa `sqlite:///mlflow.db`:
 
 ```powershell
-.\run_mlflow_ui.ps1
+mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
 
-Abrir en navegador:
+Abrir `http://127.0.0.1:5000`. Cada experimento registra las semillas, distribución de clases, hiperparámetros, métricas, modelos calibrados y artefactos.
 
-- http://127.0.0.1:5000
+## DemoMail
 
-Se registran parametros, metricas, tiempos y artefactos por modelo.
+La demo permite pegar asunto y cuerpo de un email y seleccionar un modelo guardado:
 
-Si quieres forzar filestore antiguo (`file:./mlruns`), puedes ejecutar:
-
-```bash
-python src/train_compare.py --tracking-uri file:./mlruns
+```powershell
+.\.venv\Scripts\python.exe .\DemoMail\server.py
 ```
 
-Y en caso de bloqueo por version de MLflow:
+Abrir `http://127.0.0.1:8080`.
 
-```bash
-set MLFLOW_ALLOW_FILE_STORE=true
-python src/train_compare.py --tracking-uri file:./mlruns
-```
+La aplicación es únicamente una demostración académica local; no está preparada para producción. No incorpora autenticación, gestión de usuarios, HTTPS, control de acceso ni monitoreo operativo.
 
-## Resultados generados
+## Datasets recomendados para trabajo futuro
 
-- `outputs/resumen_modelos.csv`: comparacion final de modelos
-- `outputs/<modelo>/matriz_confusion.png`: matriz de confusion por modelo
-- `outputs/<modelo>/predicciones_test.csv`: predicciones de prueba
-- `outputs/comparacion_pandas_polars.csv`: benchmark de dataframes (si se activa)
+- **Enron Spam**: dataset principal; contiene asunto y cuerpo. Útil para comparar modelos en un dominio realista.
+- **SpamAssassin Public Corpus**: emails separados en ham/spam, con mensajes fáciles y difíciles. Recomendable como prueba externa.
+- **TREC 2007 Spam Track**: corpus cronológico; permite evaluar un escenario temporal y medir degradación ante cambios en el spam.
+- **Ling-Spam**: corpus académico más pequeño, útil como validación cruzada entre dominios.
 
-## Notas importantes
+No se deben fusionar estos datasets sin registrar la procedencia, duplicados, distribución de clases y licencia. Una evaluación más sólida sería entrenar en Enron y probar en SpamAssassin/TREC, o usar un split temporal cuando el dataset lo permita.
 
-- El dataset se descarga automaticamente en `data/raw/sms.tsv` la primera vez.
-- El modelo preentrenado requiere internet para descargar pesos.
-- En hardware limitado, el modelo preentrenado puede tardar mas en inferencia.
+## Limitaciones
+
+- Los corpus públicos son antiguos y pueden no representar el spam actual.
+- El Transformer puede compartir corpus con el experimento, por lo que se presenta como referencia y no como prueba independiente.
+- El texto se trunca a 512 tokens para el Transformer.
+- Una predicción no garantiza que un correo sea seguro.
+- La demo no es un sistema de producción.
