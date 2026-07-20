@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DemoMail - Detector de Spam</title>
+    <style>
+      :root {
+        --bg: #f6f7f8;
+        --card: #ffffff;
+        --text: #1f2933;
+        --muted: #637381;
+        --accent: #1363df;
+        --accent-2: #0f4fb3;
+        --ok: #0a7a3f;
+        --warn: #b42318;
+        --border: #dfe3e8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: radial-gradient(circle at top left, #ffffff 0%, var(--bg) 55%);
+        color: var(--text);
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .app {
+        width: min(860px, 100%);
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(16, 24, 40, 0.06);
+        padding: 22px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.35rem;
+      }
+
+      p {
+        margin: 6px 0 0;
+        color: var(--muted);
+      }
+
+      .grid {
+        margin-top: 18px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .full {
+        grid-column: 1 / -1;
+      }
+
+      label {
+        display: block;
+        font-size: 0.9rem;
+        margin-bottom: 6px;
+      }
+
+      input,
+      select,
+      textarea,
+      button {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 0.95rem;
+        font-family: inherit;
+      }
+
+      textarea {
+        min-height: 220px;
+        resize: vertical;
+      }
+
+      button {
+        cursor: pointer;
+        background: var(--accent);
+        color: white;
+        border: none;
+        font-weight: 600;
+      }
+
+      button:hover {
+        background: var(--accent-2);
+      }
+
+      .result {
+        margin-top: 14px;
+        border: 1px dashed var(--border);
+        border-radius: 10px;
+        padding: 12px;
+      }
+
+      .pill {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      .pill.ok {
+        background: #eaf7ef;
+        color: var(--ok);
+      }
+
+      .pill.warn {
+        background: #fff0ee;
+        color: var(--warn);
+      }
+
+      .small {
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+
+      .error {
+        margin-top: 10px;
+        color: var(--warn);
+        font-weight: 600;
+      }
+
+      @media (max-width: 720px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <h1>DemoMail: clasificador de email</h1>
+      <p>Elige un modelo entrenado y evalua si un email es spam o legitimo.</p>
+
+      <section class="grid">
+        <div class="full">
+          <label for="model">Modelo entrenado</label>
+          <select id="model"></select>
+        </div>
+
+        <div>
+          <label for="sender">Remitente</label>
+          <input id="sender" type="text" placeholder="ofertas@promo.com" />
+        </div>
+
+        <div>
+          <label for="subject">Asunto</label>
+          <input id="subject" type="text" placeholder="Gana un premio ahora" />
+        </div>
+
+        <div class="full">
+          <label for="message">Mensaje completo</label>
+          <textarea id="message" placeholder="Pega aqui el contenido completo del email..."></textarea>
+        </div>
+
+        <div class="full">
+          <button id="predictBtn" type="button">Predecir</button>
+        </div>
+      </section>
+
+      <section class="result" id="resultBox" hidden>
+        <div id="labelWrap"></div>
+        <p class="small" id="meta"></p>
+        <p class="small" id="prob"></p>
+      </section>
+
+      <p class="error" id="error"></p>
+    </main>
+
+    <script>
+      const modelSelect = document.getElementById("model");
+      const predictBtn = document.getElementById("predictBtn");
+      const senderInput = document.getElementById("sender");
+      const subjectInput = document.getElementById("subject");
+      const messageInput = document.getElementById("message");
+      const resultBox = document.getElementById("resultBox");
+      const labelWrap = document.getElementById("labelWrap");
+      const meta = document.getElementById("meta");
+      const prob = document.getElementById("prob");
+      const errorEl = document.getElementById("error");
+
+      async function loadModels() {
+        errorEl.textContent = "";
+        try {
+          const res = await fetch("/api/models");
+          const data = await res.json();
+          const models = data.models || [];
+
+          modelSelect.innerHTML = "";
+          if (!models.length) {
+            const opt = document.createElement("option");
+            opt.textContent = "No hay modelos encontrados";
+            opt.value = "";
+            modelSelect.appendChild(opt);
+            return;
+          }
+
+          for (const model of models) {
+            const option = document.createElement("option");
+            option.value = model.name;
+            option.textContent = model.name === "bert"
+              ? "BERT (preentrenado)"
+              : model.name;
+            modelSelect.appendChild(option);
+          }
+        } catch (err) {
+          errorEl.textContent = `No se pudieron cargar los modelos: ${err}`;
+        }
+      }
+
+      async function predict() {
+        errorEl.textContent = "";
+        resultBox.hidden = true;
+
+        const payload = {
+          model: modelSelect.value,
+          sender: senderInput.value,
+          subject: subjectInput.value,
+          message: messageInput.value,
+        };
+
+        try {
+          const res = await fetch("/api/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            throw new Error(data.error || "Error desconocido");
+          }
+
+          const result = data.result;
+          const isSpam = result.is_spam;
+          const pretty = isSpam ? "SPAM" : "LEGITIMO";
+          const cls = isSpam ? "warn" : "ok";
+
+          labelWrap.innerHTML = `<span class="pill ${cls}">${pretty}</span>`;
+          meta.textContent = `Modelo: ${result.model}`;
+
+          if (typeof result.spam_probability === "number") {
+            const pct = (result.spam_probability * 100).toFixed(2);
+            prob.textContent = `Probabilidad estimada de spam: ${pct}%`;
+          } else {
+            prob.textContent = "Probabilidad no disponible para este modelo.";
+          }
+
+          resultBox.hidden = false;
+        } catch (err) {
+          errorEl.textContent = `No se pudo predecir: ${err.message || err}`;
+        }
+      }
+
+      predictBtn.addEventListener("click", predict);
+      loadModels();
+    </script>
+  </body>
+</html>

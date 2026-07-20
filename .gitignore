@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+mlruns/
+mlflow.db
+mlflow.db-*
+outputs/
+models/
+data/raw/*.tsv
+data/raw/*.csv
+.DS_Store
+*.ipynb_checkpoints/

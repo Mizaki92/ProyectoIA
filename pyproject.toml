@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spam-threat-detection-mlflow"
+version = "0.1.0"
+description = "Comparacion de modelos para deteccion de spam con MLflow"
+requires-python = ">=3.10"
+readme = "README.md"
+authors = [
+  { name = "ProyectoIA" }
+]
+dependencies = [
+  "pandas>=2.2.0",
+  "polars>=1.5.0",
+  "numpy>=1.26.0",
+  "scikit-learn>=1.5.0",
+  "mlflow>=2.15.0",
+  "matplotlib>=3.9.0",
+  "requests>=2.32.0",
+  "transformers>=4.43.0",
+  "torch>=2.2.0"
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

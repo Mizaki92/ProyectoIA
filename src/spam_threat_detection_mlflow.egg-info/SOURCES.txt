@@ -1,0 +1,12 @@
+LICENSE
+README.md
+pyproject.toml
+src/spam_project/__init__.py
+src/spam_project/data.py
+src/spam_project/metrics.py
+src/spam_project/models.py
+src/spam_threat_detection_mlflow.egg-info/PKG-INFO
+src/spam_threat_detection_mlflow.egg-info/SOURCES.txt
+src/spam_threat_detection_mlflow.egg-info/dependency_links.txt
+src/spam_threat_detection_mlflow.egg-info/requires.txt
+src/spam_threat_detection_mlflow.egg-info/top_level.txt
